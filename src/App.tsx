@@ -9,16 +9,16 @@ function uuid() {
 const todolistsFromServer = [
     {
         id: uuid(),
-        title: 'что выучить',
+        title: 'что купить',
         tasks: [
-            {id: uuid(), title: 'молоко', isDone: false},
+            {id: uuid(), title: 'молоко', isDone: true},
             {id: uuid(), title: 'хлеб', isDone: false},
             {id: uuid(), title: 'яйца', isDone: false},
         ]
     },
     {
         id: uuid(),
-        title: 'что купить',
+        title: 'что выучить',
         tasks: [
             {id: uuid(), title: 'HTML&CSS', isDone: true},
             {id: uuid(), title: 'JS', isDone: true},
@@ -39,9 +39,8 @@ export type TodolistType = typeof todolistsFromServer [number]
 export type TaskType = typeof todolistsFromServer [number]['tasks'][number]
 
 function App() {
-
+    console.log('App rendering')
     const newTodolistTaskStatusInputRef = useRef<HTMLInputElement>(null);
-
     const [todolists, setTodolists] = useState<null | TodolistType[]>(null)
     const [newTodolistTitle, setNewTodolistTitle] = useState('')
 
@@ -79,6 +78,7 @@ function App() {
             const newTodolists = [newTodolist, ...todolists]
             setTodolists(newTodolists)
             setNewTodolistTitle('')
+            newTodolistTaskStatusInputRef.current.checked = false;//мое
     }
     const handleNewTodolistTitleChange = (e: ChangeEvent<HTMLInputElement>) => {
         setNewTodolistTitle(e.currentTarget.value)
@@ -87,6 +87,20 @@ function App() {
         if(e.key === 'Enter') {
             handleAddTodolistClick()
         }
+    }
+
+    const changeTaskStatus = (todolistId: TodolistType['id'], taskId: TaskType['id'], status: boolean) => {
+        if (!todolists) return;//дописал от чата
+        const newTodolists = todolists.map(tl => tl.id !== todolistId
+                ? tl
+                : {
+                ...tl,
+                    tasks: tl.tasks.map(t => t.id !== taskId
+                            ? t
+                            : {...t, isDone: status}
+                    )
+                })
+        setTodolists(newTodolists)
     }
 
     return (
@@ -112,7 +126,10 @@ function App() {
                             background: 'lightyellow'
                         }}>
                             {/*<button onClick={() => handleDeleteTodolistClick(tl.id)}>delete</button>*/}
-                            <Todolist todolist={tl} onDelete={handleDeleteTodolist}/>
+                            <Todolist todolist={tl}
+                                      onDelete={handleDeleteTodolist}
+                                      onTaskStatusChange={changeTaskStatus}
+                            />
                         </div>)
                 }
             </>
